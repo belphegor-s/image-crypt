@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>image-crypt: lock a picture with a password</title>
+    <meta name="description" content="Turn a picture into a file only your password opens. It all happens in your browser and nothing is uploaded." />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Lock a picture with a password" />
+    <meta property="og:description" content="Turn a picture into a file only your password opens. Nothing is uploaded." />
+    <meta property="og:url" content="https://image-crypt-app.netlify.app/" />
+    <meta property="og:image" content="https://image-crypt-app.netlify.app/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://image-crypt-app.netlify.app/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="name" href="/">image-crypt</a>
+      <nav>
+        <a href="https://github.com/belphegor-s/image-crypt">Source code</a>
+        <button class="icon" id="theme" type="button" aria-label="Switch to dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <mask id="bite"><rect width="24" height="24" fill="#fff" /><circle class="bite" cx="17" cy="7" r="7" fill="#000" /></mask>
+            <circle class="orb" cx="12" cy="12" r="8.5" mask="url(#bite)" />
+            <path class="rays" d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="tool">
+        <div class="panel">
+          <section data-view="start">
+            <h1 tabindex="-1">Lock a picture with a password</h1>
+            <p>It becomes a file that only your password opens. Your picture never leaves this tab.</p>
+            <div class="actions">
+              <button class="primary" type="button" data-do="choose">Choose a file</button>
+              <button class="plain" type="button" data-do="sample">Try it with this one</button>
+            </div>
+            <p class="note">You can also drop or paste a picture here. To unlock one, choose its .crypt file.</p>
+          </section>
+
+          <section data-view="lock" hidden>
+            <h1 tabindex="-1">Set a password</h1>
+            <p class="file"></p>
+            <form>
+              <input class="sr" type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" />
+              <label for="new-password">Password</label>
+              <div class="field">
+                <input id="new-password" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" minlength="8" maxlength="256" required aria-describedby="new-hint" />
+                <button class="icon eye" type="button" aria-pressed="false" aria-label="Show password"></button>
+              </div>
+              <p class="note" id="new-hint" aria-live="polite"></p>
+              <div class="actions">
+                <button class="primary" type="submit">Lock picture</button>
+                <button class="plain" type="button" data-do="make">Make a strong one</button>
+              </div>
+            </form>
+            <button class="plain back" type="button" data-do="reset">Start over</button>
+          </section>
+
+          <section data-view="locked" hidden>
+            <h1 tabindex="-1">Locked</h1>
+            <p>Each square is a byte of your locked file. Without the password, this is all anyone gets.</p>
+            <div class="actions">
+              <button class="primary" type="button" data-do="save">Download file</button>
+              <button class="plain" type="button" data-do="copy">Copy password</button>
+            </div>
+            <p class="note">Keep the password somewhere safe. It can’t be reset. Send it separately if you share the file.</p>
+            <div class="actions back">
+              <button class="plain" type="button" data-do="reopen">Unlock it again</button>
+              <button class="plain" type="button" data-do="reset">Start over</button>
+            </div>
+          </section>
+
+          <section data-view="unlock" hidden>
+            <h1 tabindex="-1">Enter the password</h1>
+            <p class="file"></p>
+            <form>
+              <input class="sr" type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" />
+              <label for="password">Password</label>
+              <div class="field">
+                <input id="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="256" required aria-describedby="hint" />
+                <button class="icon eye" type="button" aria-pressed="false" aria-label="Show password"></button>
+              </div>
+              <p class="note" id="hint" aria-live="polite"></p>
+              <div class="actions">
+                <button class="primary" type="submit">Unlock picture</button>
+              </div>
+            </form>
+            <button class="plain back" type="button" data-do="reset">Start over</button>
+          </section>
+
+          <section data-view="unlocked" hidden>
+            <h1 tabindex="-1">Unlocked</h1>
+            <p class="file"></p>
+            <p>This is the original file, unchanged down to the last byte.</p>
+            <div class="actions">
+              <button class="primary" type="button" data-do="save">Download picture</button>
+              <button class="plain" type="button" data-do="reset">Start over</button>
+            </div>
+          </section>
+
+          <p class="problem" id="problem" role="alert"></p>
+        </div>
+
+        <div class="stage">
+          <canvas id="stage" role="img" aria-label="Dusk over hills"></canvas>
+        </div>
+      </div>
+
+      <section class="answers" aria-labelledby="answers">
+        <h2 id="answers">Before you trust it</h2>
+        <dl>
+          <div>
+            <dt>Where does my picture go?</dt>
+            <dd>Nowhere. It is locked inside this tab, and the page’s own security rules stop it from sending data anywhere. Once it has loaded, you can turn off your internet and it still works.</dd>
+          </div>
+          <div>
+            <dt>What’s in the .crypt file?</dt>
+            <dd>Your picture, its name and its type, all encrypted. Someone who finds the file can see how big it is, and nothing else about the picture.</dd>
+          </div>
+          <div>
+            <dt>What if I forget the password?</dt>
+            <dd>Then the picture stays locked. There is no account and no reset, so keep the original until you know you can unlock the file.</dd>
+          </div>
+          <div>
+            <dt>How strong is it?</dt>
+            <dd>It uses AES-256-GCM, with a key made from your password by 600,000 rounds of PBKDF2. A short password can still be guessed, so use a long one.</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="bar">
+      <p>Made by <a href="https://ayushsharma.me">Ayush Sharma</a></p>
+    </footer>
+
+    <input id="file" type="file" accept="image/*,.crypt" hidden />
+    <div class="drop" aria-hidden="true"><p>Drop it anywhere</p></div>
+    <noscript><p class="noscript">This page needs JavaScript, because your browser does the locking.</p></noscript>
+  </body>
+</html>
